@@ -1,0 +1,60 @@
+# Laravel & typical PHP
+/.env
+/vendor/
+/node_modules/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/*.sqlite
+/storage/framework/cache/data
+/storage/debugbar
+/storage/logs/*.log
+/bootstrap/cache/*.php
+
+# Composer
+/composer.phar
+composer.lock
+
+# NPM
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.vscode/
+/.vscode/*
+*.sublime-workspace
+*.sublime-project
+
+# OS generated
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# PHPUnit
+.phpunit.result.cache
+
+# Laravel Mix / Vite
+/public/mix-manifest.json
+/public/hot
+/public/vite-manifest.json
+
+# Optional: database and environment files
+.env.testing
+/.phpunit.result.cache
+
+# Ignored by default for security
+/.env.local
+
+# Logs and runtime
+/storage/logs/
+/storage/framework/sessions/
+/storage/framework/views/
+/storage/framework/testing/
+
+# Build artifacts
+/dist/
+
+# Local docker files
+/docker-compose.override.yml
+

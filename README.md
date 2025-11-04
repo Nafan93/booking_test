@@ -1,59 +1,78 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Booking Test — Laravel module
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Небольшой Laravel-модуль для управления гидами и бронированиями охотничьих туров.
 
-## About Laravel
+Содержание
+- Модели: `Guide`, `HuntingBooking`
+- Миграции: создание таблиц `guides` и `hunting_bookings` (есть уникальный индекс по `guide_id,date`)
+- API:
+  - `GET /api/guides` — список активных гидов (опционально фильтры как `min_experience`)
+  - `POST /api/bookings` — создать новое бронирование
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Ключевая логика бронирования
+- Проверка наличия брони у выбранного гида на ту же дату (валидация + уникальный индекс БД)
+- Ограничение `participants_count` <= 10
+- Валидация даты — не в прошлом (`date` >= today)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Установка и быстрый старт
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Клонируйте репозиторий и установите зависимости
 
-## Learning Laravel
+```bash
+composer install
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+2. Настройте `.env` (скопируйте `.env.example` и укажите параметры БД)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Laravel Sponsors
+3. Примените миграции
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php artisan migrate
+```
 
-### Premium Partners
+API: описание и примеры
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1) Получить список активных гидов
 
-## Contributing
+- Метод: GET
+- URL: `/api/guides`
+- Пример ответа: 200 OK, JSON-массив гидов (поля: `id`, `name`, `experience_years`, `is_active`)
+- Поддерживаемый фильтр: `min_experience` (integer)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-## Code of Conduct
+2) Создать новое бронирование
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- Метод: POST
+- URL: `/api/bookings`
+- Тело JSON (пример):
 
-## Security Vulnerabilities
+```json
+{
+  "tour_name": "Morning Hunt",
+  "hunter_name": "Ivan",
+  "guide_id": 1,
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+  "date": "2025-11-10",
+  "participants_count": 4
+}
+```
+
+- Правила валидации:
+  - `tour_name`: required|string|max:255
+  - `hunter_name`: required|string|max:255
+  - `guide_id`: required|exists:guides,id
+  - `date`: required|date|after_or_equal:today
+  - `participants_count`: required|integer|min:1|max:10
+  - Дополнительно: проверка, что для `guide_id` нет брони на ту же `date` (валидатор)
+
+- Успешный ответ: 201 Created с данными созданного бронирования
+- Ошибки валидации: 422 Unprocessable Entity с полями ошибок
+
+
